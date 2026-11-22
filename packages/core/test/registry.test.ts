@@ -108,6 +108,13 @@ describe("registry format", () => {
     }
   });
 
+  it("marks every typography entry, and only those, as emit-when-changed", () => {
+    for (const entry of REGISTRY as readonly ComponentEntry[]) {
+      const typography = entry.token.group === "fontSize" || entry.token.group === "fontWeight";
+      expect(entry.emit === "when-changed", `${entry.component}.${entry.property}`).toBe(typography);
+    }
+  });
+
   it("maps at least one component colour-free fallback", () => {
     const fallbacks = REGISTRY.filter((entry) => entry.apply !== "property");
     expect(fallbacks.length).toBeGreaterThan(0);

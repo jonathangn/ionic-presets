@@ -71,7 +71,9 @@ step's length is `unit × multiplier`.
 `fontFamily`, `baseSize`, a `sizes` scale for `xs` to `xl`, and integer `weights` for `regular`,
 `medium` and `bold` (100–900, multiples of 100).
 
-`fontFamily` sets `--ion-font-family`. The scale and weights drive these components:
+`fontFamily` sets `--ion-font-family`. The scale and weights drive these components, but only
+for tokens whose value differs from the default document ("native until edited"), so at the
+defaults Ionic's own text sizes and weights apply in both modes:
 
 | Component | Size | Weight |
 | --- | --- | --- |
@@ -80,8 +82,12 @@ step's length is `unit × multiplier`.
 | `ion-card-subtitle` | `sizes.sm` | `weights.medium` |
 | `ion-button` | (native) | `weights.medium` |
 
-The defaults match Ionic's md values (1.25rem / 500 for titles, 0.875rem / 500 for subtitles).
-On iOS the defaults replace Ionic's native title and card-title sizes and weights.
+Changing `sizes.lg` to `1.5rem`, for example, emits font-size rules for titles and card titles and
+nothing else; setting it back to its default (`1.25rem`) removes them again. Once emitted, a value
+applies in both modes, replacing Ionic's per-mode sizes. A change made only under
+`modes.ios.typography` or `modes.md.typography` is emitted for that mode only.
+
+Entries with this behavior are marked `emit: "when-changed"` in `src/registry.ts`.
 
 ### `elevation`
 

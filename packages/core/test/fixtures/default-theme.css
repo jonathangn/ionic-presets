@@ -214,7 +214,6 @@
 /* Fallbacks */
 :root ion-button {
   min-height: 36px;
-  font-weight: 500;
 }
 :root ion-card {
   border-radius: 8px;
@@ -234,16 +233,4 @@
 }
 :root ion-action-sheet {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-}
-:root ion-title:not(.title-large):not(.title-small) {
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-:root ion-card-title {
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-:root ion-card-subtitle {
-  font-size: 0.875rem;
-  font-weight: 500;
 }

@@ -77,3 +77,49 @@ test("reset all asks for confirmation and returns to the defaults", async ({ pag
   await page.waitForTimeout(500);
   await expect(page.locator("[data-testid='css-view']")).toHaveValue(/--ion-color-primary: #0054e9/);
 });
+
+test("inline errors appear next to both out-of-order radius fields and clear when fixed", async ({ page }) => {
+  await openApp(page);
+  const sm = page.locator("[data-testid='radius-sm']");
+  await sm.fill("40px");
+  await sm.dispatchEvent("input");
+  await page.waitForTimeout(400);
+
+  for (const step of ["sm", "md"]) {
+    const fieldError = page.locator(`[data-testid='radius-${step}-field'] .error`);
+    await expect(fieldError, step).toBeVisible();
+    await expect(fieldError, step).toContainText("radius.");
+    await expect(page.locator(`[data-testid='radius-${step}']`)).toHaveAttribute("aria-invalid", "true");
+  }
+  await expect(sm).toHaveValue("40px");
+
+  await sm.fill("4px");
+  await sm.dispatchEvent("input");
+  await page.waitForTimeout(400);
+  await expect(page.locator("[data-testid='radius-editor'] .error")).toHaveCount(0);
+  await expect(sm).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("an invalid color shows its error next to the color field", async ({ page }) => {
+  await openApp(page);
+  const hex = page.locator("[data-testid='color-primary']");
+  await hex.fill("blue");
+  await hex.dispatchEvent("input");
+  await page.waitForTimeout(400);
+
+  const fieldError = page.locator("[data-testid='colors-editor'] .error");
+  await expect(fieldError).toHaveCount(1);
+  await expect(fieldError).toContainText("blue");
+  await expect(hex).toHaveValue("blue");
+
+  await hex.fill("#123456");
+  await hex.dispatchEvent("input");
+  await page.waitForTimeout(400);
+  await expect(fieldError).toHaveCount(0);
+  // The update after an invalid color must still reach the preview and the contrast panel.
+  const previewPrimary = await page
+    .frameLocator("[data-testid='preview']")
+    .locator("html")
+    .evaluate((element) => getComputedStyle(element).getPropertyValue("--ion-color-primary").trim());
+  expect(previewPrimary).toBe("#123456");
+});

@@ -24,6 +24,9 @@ test.describe("preview", () => {
       "radio",
       "chip",
       "toolbar",
+      "title",
+      "card-title",
+      "card-subtitle",
       "tab-bar",
       "avatar",
     ]) {

@@ -224,11 +224,43 @@ describe("typography and elevation output", () => {
     expect(buttonRules).toContain("font-weight: 600");
   });
 
-  it("matches Ionic's md typography at the defaults", () => {
+});
+
+describe("native-until-edited typography", () => {
+  const withTypography = (patch: Partial<TokenDocument["typography"]>) =>
+    withDocument({ typography: { ...DEFAULT_DOCUMENT.typography, ...patch } });
+  const typographyRule = /ion-(title|card-title|card-subtitle)[^{]*\{[^}]*\}/g;
+
+  it("emits no title, card or button font rules at the defaults", () => {
     const output = css();
-    const title = /:root ion-title:not\(\.title-large\):not\(\.title-small\) \{([^}]*)\}/.exec(output)?.[1];
-    expect(title).toContain("font-size: 1.25rem");
-    expect(title).toContain("font-weight: 500");
+    expect(output.match(typographyRule)).toBeNull();
+    expect(output).not.toMatch(/font-size:/);
+    expect(output).not.toMatch(/font-weight:/);
+  });
+
+  it("emits only the rules for the token that changed", () => {
+    const output = css(
+      withTypography({ sizes: { ...DEFAULT_DOCUMENT.typography.sizes, lg: "1.5rem" } }),
+    );
+    expect(output).toMatch(/:root ion-title:not\(\.title-large\):not\(\.title-small\) \{\n  font-size: 1\.5rem;\n\}/);
+    expect(output).toMatch(/:root ion-card-title \{\n  font-size: 1\.5rem;\n\}/);
+    expect(output).not.toContain("ion-card-subtitle");
+    expect(output).not.toMatch(/font-weight:/);
+  });
+
+  it("treats a value equal to the default as unchanged", () => {
+    const output = css(
+      withTypography({ sizes: { ...DEFAULT_DOCUMENT.typography.sizes, lg: DEFAULT_DOCUMENT.typography.sizes.lg } }),
+    );
+    expect(output).toBe(css());
+  });
+
+  it("emits a mode-only typography change under that mode only", () => {
+    const output = css(withDocument({ modes: { ios: { typography: { sizes: { lg: "1.5rem" } } } } }));
+    expect(output).toMatch(/:root\.ios ion-title:not\(\.title-large\):not\(\.title-small\) \{\n  font-size: 1\.5rem;\n\}/);
+    expect(output).toMatch(/:root\.ios ion-card-title \{\n  font-size: 1\.5rem;\n\}/);
+    expect(output).not.toMatch(/:root ion-title/);
+    expect(output).not.toMatch(/:root\.md ion-title/);
   });
 });
 

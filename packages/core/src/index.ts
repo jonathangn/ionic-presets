@@ -7,3 +7,4 @@ export * from "./validation.js";
 export * from "./registry.js";
 export * from "./generator.js";
 export * from "./presets.js";
+export * from "./overrides.js";

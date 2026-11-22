@@ -53,10 +53,13 @@ export function showcaseMarkup(): string {
 
   <section class="stack">
     <ion-card data-testid="card">
-      <div class="ion-padding">
-        <h2>Card title</h2>
+      <ion-card-header>
+        <ion-card-subtitle data-testid="card-subtitle">Card subtitle</ion-card-subtitle>
+        <ion-card-title data-testid="card-title">Card title</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
         <p>Cards use the medium radius and the first elevation level.</p>
-      </div>
+      </ion-card-content>
     </ion-card>
   </section>
 
@@ -107,7 +110,7 @@ export function showcaseMarkup(): string {
 
   <section class="stack">
     <ion-toolbar data-testid="toolbar">
-      <div class="ion-padding">Toolbar</div>
+      <ion-title data-testid="title">Toolbar title</ion-title>
     </ion-toolbar>
     <ion-tab-bar data-testid="tab-bar">
       <ion-tab-button tab="one">
@@ -207,6 +210,10 @@ async function boot(): Promise<void> {
     wireOverlays(root);
   }
   window.addEventListener("message", (event: MessageEvent) => {
+    // Only the playground window that embeds the preview may change it.
+    if (event.source !== window.parent || window.parent === window) {
+      return;
+    }
     const data = event.data as { type?: string; css?: string; mode?: string; scheme?: string } | null;
     if (!data || typeof data !== "object") {
       return;
@@ -225,7 +232,7 @@ async function boot(): Promise<void> {
         break;
     }
   });
-  window.parent.postMessage({ type: "preview-ready" }, "*");
+  window.parent.postMessage({ type: "preview-ready" }, window.location.origin);
 }
 
 void boot();

@@ -576,7 +576,94 @@ const mergedDocumentSchema = z
     dark: darkSchema,
     components: componentsSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((document, ctx) => modeScaleIssues(document as TokenDocument, ctx));
+
+/**
+ * A mode override is checked on its own by the mode schema, but the scale a mode actually uses
+ * is the base scale with the override on top. This reports overridden steps that break the
+ * order of that resolved scale, e.g. `modes.ios.radius.sm: 20px` above a base `radius.md: 8px`.
+ */
+function modeScaleIssues(document: TokenDocument, ctx: z.RefinementCtx): void {
+  for (const mode of ["ios", "md"] as const) {
+    const override = document.modes[mode];
+    if (!override) {
+      continue;
+    }
+    if (override.radius) {
+      const resolved = { ...document.radius, ...override.radius };
+      orderIssues({
+        ctx,
+        order: RADIUS_STEPS,
+        values: (step) => {
+          const length = parseLength(resolved[step]);
+          return length ? toPx(length) : undefined;
+        },
+        display: (step) => resolved[step],
+        overridden: new Set(Object.keys(override.radius)),
+        strict: false,
+        path: ["modes", mode, "radius"],
+        label: (step) => `radius.${step}`,
+        mode,
+      });
+    }
+    if (override.space?.steps) {
+      const resolved = { ...document.space.steps, ...override.space.steps };
+      orderIssues({
+        ctx,
+        order: SPACE_STEPS,
+        values: (step) => resolved[step],
+        display: (step) => String(resolved[step]),
+        overridden: new Set(Object.keys(override.space.steps)),
+        strict: true,
+        path: ["modes", mode, "space", "steps"],
+        label: (step) => `space.steps.${step}`,
+        mode,
+      });
+    }
+  }
+}
+
+function orderIssues<Step extends string>(options: {
+  ctx: z.RefinementCtx;
+  order: readonly Step[];
+  values: (step: Step) => number | undefined;
+  display: (step: Step) => string;
+  overridden: Set<string>;
+  strict: boolean;
+  path: string[];
+  label: (step: Step) => string;
+  mode: string;
+}): void {
+  const { ctx, order, values, display, overridden, strict, path, label, mode } = options;
+  for (let index = 1; index < order.length; index += 1) {
+    const previous = order[index - 1]!;
+    const current = order[index]!;
+    const left = values(previous);
+    const right = values(current);
+    if (left === undefined || right === undefined) {
+      continue;
+    }
+    const broken = strict ? left >= right : left > right;
+    if (!broken) {
+      continue;
+    }
+    for (const [step, other] of [
+      [previous, current],
+      [current, previous],
+    ] as const) {
+      if (!overridden.has(step)) {
+        continue;
+      }
+      const relation = step === previous ? (strict ? "smaller than" : "at most") : strict ? "larger than" : "at least";
+      ctx.addIssue({
+        code: "custom",
+        path: [...path, step],
+        message: `In ${mode} mode ${label(step)} (${display(step)}) must be ${relation} ${label(other)} (${display(other)})`,
+      });
+    }
+  }
+}
 
 function componentReferenceIssues(
   components: ComponentsGroup,

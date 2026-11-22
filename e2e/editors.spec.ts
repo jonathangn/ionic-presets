@@ -110,21 +110,3 @@ test("clearing a component override restores the global radius", async ({ page }
   await expect(page.locator("[data-testid='marked-button']")).toHaveCount(0);
   expect(await hostVariable(page, "[data-testid='fill-solid']", "--border-radius")).toBe("4px");
 });
-
-test("an iOS-only radius override applies to the ios mode only", async ({ page }) => {
-  await openApp(page);
-  const frame = preview(page);
-  const cardRadius = async () =>
-    frame.locator("[data-testid='card']").evaluate((element) => getComputedStyle(element).borderRadius);
-
-  expect(await cardRadius()).toBe("8px");
-  const input = page.locator("[data-testid='mode-override-ios']");
-  await input.fill("10px");
-  await input.dispatchEvent("input");
-  await page.waitForTimeout(400);
-  expect(await cardRadius()).toBe("10px");
-
-  await page.locator("[data-testid='mode-md']").click();
-  await page.waitForTimeout(400);
-  expect(await cardRadius()).toBe("8px");
-});

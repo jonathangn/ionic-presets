@@ -31,7 +31,7 @@ async function boot(): Promise<void> {
   if (theme && themeCss) {
     theme.textContent = themeCss;
   }
-  window.parent.postMessage({ type: "fixture-ready", version }, "*");
+  window.parent.postMessage({ type: "fixture-ready", version }, window.location.origin);
 }
 
 function param(name: string, fallback: string): string {
@@ -39,6 +39,10 @@ function param(name: string, fallback: string): string {
 }
 
 window.addEventListener("message", (event: MessageEvent) => {
+  // Only the embedding page may drive the fixture.
+  if (event.source !== window.parent) {
+    return;
+  }
   const data = event.data as { type?: string; css?: string; mode?: string } | null;
   if (data?.type === "theme") {
     const theme = document.getElementById("theme");

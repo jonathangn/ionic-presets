@@ -2,15 +2,26 @@ import {
   BUILT_IN_PRESETS,
   COLOR_ROLES,
   ELEVATION_LEVELS,
+  MODE_GROUPS,
   RADIUS_STEPS,
   SIZE_TOKENS,
   SPACE_STEPS,
+  TOKEN_PATHS,
   contrastRatio,
   colorContrast,
+  findTokenPath,
+  getModeOverride,
+  getTokenValue,
+  listModeOverrides,
   parseDocument,
+  setModeOverride,
   toPresetFile,
+  type ModeGroup,
+  type ModeName,
   type PresetFile,
   type TokenDocument,
+  type TokenKind,
+  type TokenValue,
   type ValidationError,
 } from "@ionic-presets/core";
 import { Store, type StoreState } from "./store.js";
@@ -69,6 +80,33 @@ function el<K extends keyof HTMLElementTagNameMap>(
 function displayError(errors: ValidationError[], path: string): string | null {
   const match = errors.find((error) => error.path === path || error.path.startsWith(`${path}.`));
   return match ? match.message : null;
+}
+
+/** Shows or clears a field's inline error and marks its inputs invalid for assistive tech. */
+function applyFieldError(wrapper: HTMLElement, message: string | null): void {
+  showError(wrapper, message);
+  wrapper.classList.toggle("invalid", message !== null);
+  for (const input of wrapper.querySelectorAll<HTMLInputElement>("input[data-role='value'], input[data-role='hex'], input[data-role='number']")) {
+    if (message) {
+      input.setAttribute("aria-invalid", "true");
+    } else {
+      input.removeAttribute("aria-invalid");
+    }
+  }
+}
+
+/** Fields whose inline error follows a document path; refreshed on every state change. */
+let errorTargets: { wrapper: HTMLElement; path: string }[] = [];
+
+function trackError(wrapper: HTMLElement, path: string): void {
+  errorTargets.push({ wrapper, path });
+  applyFieldError(wrapper, displayError(store.getState().errors, path));
+}
+
+function refreshFieldErrors(state: StoreState): void {
+  for (const { wrapper, path } of errorTargets) {
+    applyFieldError(wrapper, displayError(state.errors, path));
+  }
 }
 
 function setTheme(document_: TokenDocument, key: keyof TokenDocument["colors"], hex: string): TokenDocument {
@@ -154,29 +192,23 @@ function updateElevation(level: (typeof ELEVATION_LEVELS)[number], value: string
   );
 }
 
-function updateModeOverride(mode: "ios" | "md", radiusValue: string): void {
-  const current = store.getState().document;
-  const modes = { ...current.modes };
-  if (radiusValue.trim() === "") {
-    const existing = modes[mode];
-    if (!existing) {
-      return;
-    }
-    const { radius, ...rest } = existing;
-    void radius;
-    const next = { ...rest };
-    const cleaned = Object.fromEntries(
-      Object.entries(next).filter(([, value]) => value !== undefined),
-    ) as typeof rest;
-    if (Object.keys(cleaned).length === 0) {
-      delete modes[mode];
-    } else {
-      modes[mode] = cleaned;
-    }
-  } else {
-    modes[mode] = { ...(modes[mode] ?? {}), radius: { md: radiusValue.trim() } };
+/** Converts typed text to the stored type: numbers for multipliers and weights. */
+function parseTokenInput(kind: TokenKind, raw: string): TokenValue {
+  const text = kind === "color" ? raw.trim().toLowerCase() : raw.trim();
+  if (kind === "multiplier" || kind === "weight") {
+    const number = Number(text);
+    // Keep the text when it is not a number so validation reports it.
+    return text !== "" && Number.isFinite(number) ? number : text;
   }
-  store.setDocument({ ...current, modes }, `modes.${mode}`);
+  return text;
+}
+
+function updateModeOverride(mode: ModeName, path: string, value: TokenValue | null): void {
+  const current = store.getState().document;
+  if (value !== null && getModeOverride(current, mode, path) === value) {
+    return;
+  }
+  store.setDocument(setModeOverride(current, mode, path, value), `modes.${mode}.${path}`);
 }
 
 function updateDarkOverride(key: "background" | "text", hex: string): void {
@@ -425,6 +457,7 @@ function buildColorEditor(): HTMLElement {
       }
       updateColor(role, hex.value);
     });
+    trackError(wrapper, `colors.${role}`);
     colorGrid.appendChild(wrapper);
   }
   groups.push(colorGrid);
@@ -443,6 +476,7 @@ function buildColorEditor(): HTMLElement {
       updateApp(key, picker.value);
     });
     hex.addEventListener("input", () => updateApp(key, hex.value));
+    trackError(wrapper, `app.${key}`);
     appGrid.appendChild(wrapper);
   }
 
@@ -463,6 +497,7 @@ function buildColorEditor(): HTMLElement {
       picker.value = hex.value;
     }
     hex.addEventListener("input", () => updateDarkOverride(key, hex.value));
+    trackError(wrapper, `dark.app.${key}`);
     darkApp.appendChild(wrapper);
   }
 
@@ -483,7 +518,7 @@ function buildRadiusEditor(): HTMLElement {
     input.addEventListener("input", () => {
       updateRadius(step, input.value);
     });
-    showError(wrapper, displayError(state.errors, `radius.${step}`));
+    trackError(wrapper, `radius.${step}`);
     grid.appendChild(wrapper);
   }
   return section("Radius", [grid], "radius-editor");
@@ -500,7 +535,7 @@ function buildSpaceEditor(): HTMLElement {
   });
   const unitInput = unitWrapper.querySelector<HTMLInputElement>("[data-role='value']")!;
   unitInput.addEventListener("input", () => updateSpaceUnit(unitInput.value));
-  showError(unitWrapper, displayError(state.errors, "space.unit"));
+  trackError(unitWrapper, "space.unit");
   grid.appendChild(unitWrapper);
 
   for (const step of SPACE_STEPS) {
@@ -524,7 +559,7 @@ function buildSpaceEditor(): HTMLElement {
       range.value = number.value;
       updateSpaceStep(step, Number(number.value));
     });
-    showError(wrapper, displayError(state.errors, `space.steps.${step}`));
+    trackError(wrapper, `space.steps.${step}`);
     grid.appendChild(wrapper);
   }
   return section("Spacing", [grid], "space-editor");
@@ -541,7 +576,7 @@ function buildSizeEditor(): HTMLElement {
     });
     const input = wrapper.querySelector<HTMLInputElement>("[data-role='value']")!;
     input.addEventListener("input", () => updateSize(token, input.value));
-    showError(wrapper, displayError(state.errors, `size.${token}`));
+    trackError(wrapper, `size.${token}`);
     grid.appendChild(wrapper);
   }
   return section("Sizes", [grid], "size-editor");
@@ -560,7 +595,7 @@ function buildTypographyEditor(): HTMLElement {
   familyInput.addEventListener("input", () =>
     updateTypography({ fontFamily: familyInput.value }),
   );
-  showError(familyWrapper, displayError(state.errors, "typography.fontFamily"));
+  trackError(familyWrapper, "typography.fontFamily");
   grid.appendChild(familyWrapper);
 
   const baseWrapper = field({
@@ -570,7 +605,7 @@ function buildTypographyEditor(): HTMLElement {
   });
   const baseInput = baseWrapper.querySelector<HTMLInputElement>("[data-role='value']")!;
   baseInput.addEventListener("input", () => updateTypography({ baseSize: baseInput.value }));
-  showError(baseWrapper, displayError(state.errors, "typography.baseSize"));
+  trackError(baseWrapper, "typography.baseSize");
   grid.appendChild(baseWrapper);
 
   for (const step of Object.keys(state.document.typography.sizes)) {
@@ -585,7 +620,7 @@ function buildTypographyEditor(): HTMLElement {
         sizes: { ...store.getState().document.typography.sizes, [step]: input.value },
       }),
     );
-    showError(wrapper, displayError(state.errors, `typography.sizes.${step}`));
+    trackError(wrapper, `typography.sizes.${step}`);
     grid.appendChild(wrapper);
   }
 
@@ -609,7 +644,7 @@ function buildTypographyEditor(): HTMLElement {
       range.value = number.value;
       updateWeight(name, Number(number.value));
     });
-    showError(wrapper, displayError(state.errors, `typography.weights.${name}`));
+    trackError(wrapper, `typography.weights.${name}`);
     grid.appendChild(wrapper);
   }
   return section("Typography", [grid], "typography-editor");
@@ -626,28 +661,179 @@ function buildElevationEditor(): HTMLElement {
     });
     const input = wrapper.querySelector<HTMLInputElement>("[data-role='value']")!;
     input.addEventListener("input", () => updateElevation(level, input.value));
-    showError(wrapper, displayError(state.errors, `elevation.${level}`));
+    trackError(wrapper, `elevation.${level}`);
     grid.appendChild(wrapper);
   }
   return section("Elevation", [grid], "elevation-editor");
 }
 
-function buildModeEditor(): HTMLElement {
-  const state = store.getState();
-  const grid = el("div", "grid");
-  for (const mode of ["ios", "md"] as const) {
-    const wrapper = field({
-      label: `modes.${mode}.radius.md`,
-      value: state.document.modes[mode]?.radius?.md ?? "",
-      testId: `mode-override-${mode}`,
-      description: "Leave blank to inherit the base radius.",
-    });
-    const input = wrapper.querySelector<HTMLInputElement>("[data-role='value']")!;
-    input.addEventListener("input", () => updateModeOverride(mode, input.value));
-    showError(wrapper, displayError(state.errors, `modes.${mode}`));
-    grid.appendChild(wrapper);
+/** Selection in the mode editor; kept outside the store because it is not part of the theme. */
+const modeEditor: { mode: ModeName; path: string } = { mode: "ios", path: TOKEN_PATHS[0]!.path };
+
+interface ModeEditorElements {
+  token: HTMLSelectElement;
+  valueSlot: HTMLElement;
+  valueWrapper: HTMLElement;
+  list: HTMLElement;
+}
+
+let modeEditorElements: ModeEditorElements | null = null;
+
+function modeEditorInput(): HTMLInputElement | null {
+  return modeEditorElements?.valueWrapper.querySelector<HTMLInputElement>("[data-testid='mode-editor-value']") ?? null;
+}
+
+/** Shows the current override, or the base value as a placeholder, for the selected token. */
+function renderModeValueControl(): void {
+  if (!modeEditorElements) {
+    return;
   }
-  return section("Mode overrides", [grid], "mode-editor");
+  const { document: doc } = store.getState();
+  const entry = findTokenPath(modeEditor.path)!;
+  const override = getModeOverride(doc, modeEditor.mode, entry.path);
+  const baseValue = String(getTokenValue(doc, entry.path) ?? "");
+  const label = `modes.${modeEditor.mode}.${entry.path}`;
+  const options = { label, value: override === undefined ? "" : String(override), testId: "mode-editor-value" };
+  const wrapper =
+    entry.kind === "color"
+      ? colorField({ ...options, value: override === undefined ? baseValue : String(override) })
+      : field({
+          ...options,
+          type: entry.kind === "multiplier" || entry.kind === "weight" ? "number" : "text",
+          description: `Base value: ${baseValue}`,
+        });
+  if (entry.kind === "color") {
+    const picker = wrapper.querySelector<HTMLInputElement>("[data-role='color']")!;
+    const hex = wrapper.querySelector<HTMLInputElement>("[data-role='hex']")!;
+    picker.addEventListener("input", () => {
+      hex.value = picker.value;
+    });
+  } else {
+    wrapper.querySelector<HTMLInputElement>("[data-role='value']")!.placeholder = baseValue;
+  }
+  modeEditorElements.valueSlot.replaceChildren(wrapper);
+  modeEditorElements.valueWrapper = wrapper;
+  refreshModeEditor(store.getState());
+}
+
+function fillTokenOptions(group: ModeGroup): void {
+  if (!modeEditorElements) {
+    return;
+  }
+  const select = modeEditorElements.token;
+  select.replaceChildren();
+  for (const entry of TOKEN_PATHS.filter((candidate) => candidate.group === group)) {
+    const option = el("option", undefined, entry.path);
+    option.value = entry.path;
+    select.appendChild(option);
+  }
+  select.value = modeEditor.path.startsWith(`${group}.`) ? modeEditor.path : select.options[0]!.value;
+  modeEditor.path = select.value;
+}
+
+function buildModeEditor(): HTMLElement {
+  const container = el("div", "stack");
+
+  const modeSelect = el("select");
+  modeSelect.dataset["testid"] = "mode-editor-mode";
+  modeSelect.setAttribute("aria-label", "Mode to override");
+  for (const mode of ["ios", "md"] as const) {
+    const option = el("option", undefined, mode);
+    option.value = mode;
+    modeSelect.appendChild(option);
+  }
+
+  const groupSelect = el("select");
+  groupSelect.dataset["testid"] = "mode-editor-group";
+  groupSelect.setAttribute("aria-label", "Token group");
+  for (const group of MODE_GROUPS) {
+    const option = el("option", undefined, group);
+    option.value = group;
+    groupSelect.appendChild(option);
+  }
+
+  const tokenSelect = el("select");
+  tokenSelect.dataset["testid"] = "mode-editor-token";
+  tokenSelect.setAttribute("aria-label", "Token");
+
+  const selectors = el("div", "row");
+  selectors.append(modeSelect, groupSelect, tokenSelect);
+  container.appendChild(selectors);
+
+  const valueSlot = el("div");
+  container.appendChild(valueSlot);
+
+  const list = el("ul", "override-list");
+  list.dataset["testid"] = "mode-editor-list";
+  list.setAttribute("aria-label", "Overrides for the selected mode");
+
+  modeEditorElements = { token: tokenSelect, valueSlot, valueWrapper: valueSlot, list };
+
+  modeSelect.addEventListener("change", () => {
+    modeEditor.mode = modeSelect.value as ModeName;
+    renderModeValueControl();
+  });
+  groupSelect.addEventListener("change", () => {
+    fillTokenOptions(groupSelect.value as ModeGroup);
+    renderModeValueControl();
+  });
+  tokenSelect.addEventListener("change", () => {
+    modeEditor.path = tokenSelect.value;
+    renderModeValueControl();
+  });
+
+  const actions = el("div", "row");
+  actions.append(
+    button(
+      "Set override",
+      () => {
+        const input = modeEditorInput();
+        const entry = findTokenPath(modeEditor.path)!;
+        if (input && input.value.trim() !== "") {
+          updateModeOverride(modeEditor.mode, entry.path, parseTokenInput(entry.kind, input.value));
+        }
+      },
+      { testId: "mode-editor-set" },
+    ),
+    button("Clear override", () => updateModeOverride(modeEditor.mode, modeEditor.path, null), {
+      testId: "mode-editor-clear",
+    }),
+  );
+  container.appendChild(actions);
+  container.appendChild(list);
+
+  groupSelect.value = findTokenPath(modeEditor.path)!.group;
+  fillTokenOptions(groupSelect.value as ModeGroup);
+  renderModeValueControl();
+  return section("Mode overrides", [container], "mode-editor");
+}
+
+/** Keeps the mode editor's error and override list in step with the document. */
+function refreshModeEditor(state: StoreState): void {
+  if (!modeEditorElements) {
+    return;
+  }
+  const { list, valueWrapper } = modeEditorElements;
+  applyFieldError(valueWrapper, displayError(state.errors, `modes.${modeEditor.mode}.${modeEditor.path}`));
+
+  list.replaceChildren();
+  const overrides = listModeOverrides(state.document, modeEditor.mode);
+  if (overrides.length === 0) {
+    list.appendChild(el("li", "help", `No ${modeEditor.mode} overrides yet.`));
+    return;
+  }
+  for (const { path, value } of overrides) {
+    const item = el("li", "component-item marked");
+    item.dataset["testid"] = "mode-override-item";
+    item.dataset["path"] = path;
+    item.appendChild(el("span", undefined, `${path}: ${value}`));
+    const clear = button("Clear", () => updateModeOverride(modeEditor.mode, path, null), {
+      testId: `mode-override-clear-${path}`,
+    });
+    clear.setAttribute("aria-label", `Clear the ${modeEditor.mode} override for ${path}`);
+    item.appendChild(clear);
+    list.appendChild(item);
+  }
 }
 
 const COMPONENT_OPTIONS = [
@@ -920,6 +1106,11 @@ function buildContrastPanel(): HTMLElement {
 }
 
 function renderContrast(state: StoreState): void {
+  // An invalid document can hold unparseable colors; keep the last valid report instead of
+  // throwing, which would stop the rest of the update (preview, inline errors) from running.
+  if (state.errors.length > 0) {
+    return;
+  }
   const rows: string[] = [];
   const appRatio = ratioFor(state);
   rows.push(`App text on background: ${appRatio.toFixed(2)}:1`);
@@ -959,9 +1150,11 @@ function postToPreview(state: StoreState): void {
   if (!frame) {
     return;
   }
-  frame.postMessage({ type: "theme", css: state.lastValidCss }, "*");
-  frame.postMessage({ type: "mode", mode: state.ui.mode }, "*");
-  frame.postMessage({ type: "scheme", scheme: state.ui.scheme }, "*");
+  // The preview is same-origin; address it by its origin rather than "*".
+  const origin = new URL(elements.preview.src, window.location.href).origin;
+  frame.postMessage({ type: "theme", css: state.lastValidCss }, origin);
+  frame.postMessage({ type: "mode", mode: state.ui.mode }, origin);
+  frame.postMessage({ type: "scheme", scheme: state.ui.scheme }, origin);
 }
 
 function applyUi(state: StoreState): void {
@@ -1019,6 +1212,7 @@ function buildLayout(): void {
   }
   app.innerHTML = "";
   elements = {} as Elements;
+  errorTargets = [];
   elements.root = app;
 
   app.appendChild(buildHeader());
@@ -1059,6 +1253,8 @@ function boot(): void {
       postToPreview(state);
     }
     refreshComponentList(state);
+    refreshModeEditor(state);
+    refreshFieldErrors(state);
     syncEditorValues(state);
     if (state.storageNotice) {
       const notice = document.querySelector<HTMLElement>("[data-testid='storage-notice']");

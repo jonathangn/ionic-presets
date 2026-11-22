@@ -185,6 +185,10 @@ button:focus-visible {
   color: var(--pg-danger);
 }
 
+.field.invalid input[aria-invalid="true"] {
+  border-color: var(--pg-danger);
+}
+
 .btn {
   font: inherit;
   cursor: pointer;
@@ -378,6 +382,19 @@ button:focus-visible {
   border: 1px solid var(--pg-border);
   border-radius: calc(var(--pg-radius) - 4px);
   font-size: 12px;
+}
+
+.override-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.override-list .component-item {
+  align-items: center;
 }
 
 .component-item.marked {

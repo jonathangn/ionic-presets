@@ -11,6 +11,11 @@ interface EntryBase {
   versions?: Partial<Record<IonicVersion, boolean>>;
   /** false for global mappings that component overrides cannot target. */
   overridable?: false;
+  /**
+   * "when-changed": emit the global rule only when the token differs from the default
+   * document, so Ionic's native value is kept until the user changes it.
+   */
+  emit?: "when-changed";
 }
 
 export interface PropertyEntry extends EntryBase {
@@ -240,6 +245,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-title:not(.title-large):not(.title-small)",
     cssProperty: "font-size",
     overridable: false,
+    emit: "when-changed",
   },
   {
     component: "title",
@@ -249,6 +255,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-title:not(.title-large):not(.title-small)",
     cssProperty: "font-weight",
     overridable: false,
+    emit: "when-changed",
   },
   {
     component: "card-title",
@@ -258,6 +265,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-card-title",
     cssProperty: "font-size",
     overridable: false,
+    emit: "when-changed",
   },
   {
     component: "card-title",
@@ -267,6 +275,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-card-title",
     cssProperty: "font-weight",
     overridable: false,
+    emit: "when-changed",
   },
   {
     component: "card-subtitle",
@@ -276,6 +285,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-card-subtitle",
     cssProperty: "font-size",
     overridable: false,
+    emit: "when-changed",
   },
   {
     component: "card-subtitle",
@@ -285,6 +295,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-card-subtitle",
     cssProperty: "font-weight",
     overridable: false,
+    emit: "when-changed",
   },
   {
     component: "button",
@@ -294,6 +305,7 @@ export const REGISTRY: readonly ComponentEntry[] = [
     selector: "ion-button",
     cssProperty: "font-weight",
     overridable: false,
+    emit: "when-changed",
   },
 ];
 

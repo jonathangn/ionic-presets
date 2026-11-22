@@ -16,6 +16,7 @@ import {
   type PropertyEntry,
   type SelectorEntry,
 } from "./registry.js";
+import { DEFAULT_DOCUMENT } from "./defaults.js";
 import { validateDocument } from "./validation.js";
 import type { ValidationError } from "./schema.js";
 import type { ModeName, TokenDocument } from "./schema.js";
@@ -445,11 +446,23 @@ function darkConfig(document: TokenDocument): { colors: Record<string, string>; 
   };
 }
 
-function registryFilter(overridden: Set<string>, kind: "property" | "fallback"): Set<string> {
+/** True for an emit-when-changed entry whose token still has its default value. */
+function keepsNativeValue(entry: ComponentEntry, document: TokenDocument): boolean {
+  return (
+    entry.emit === "when-changed" &&
+    resolveReference(entry.token, document) === resolveReference(entry.token, DEFAULT_DOCUMENT)
+  );
+}
+
+function registryFilter(
+  overridden: Set<string>,
+  kind: "property" | "fallback",
+  document: TokenDocument,
+): Set<string> {
   const keys = new Set<string>();
   for (const entry of REGISTRY) {
     const key = `${entry.component}.${entry.property}`;
-    if (overridden.has(key)) {
+    if (overridden.has(key) || keepsNativeValue(entry, document)) {
       continue;
     }
     if (kind === "property" ? entry.apply === "property" : isFallback(entry)) {
@@ -542,12 +555,22 @@ export function generateCss(input: TokenDocument, options: ExportOptions = {}): 
   }
 
   const overridden = new Set(overrides.values.keys());
-  const globalMapping = mappingRules(document, overrides, ":root ", registryFilter(overridden, "property"));
+  const globalMapping = mappingRules(
+    document,
+    overrides,
+    ":root ",
+    registryFilter(overridden, "property", document),
+  );
   const overrideRules = [
     ...mappingRules(document, overrides, ":root ", overridden),
     ...fallbackRules(document, overrides, ":root ", overridden),
   ];
-  const globalFallbacks = fallbackRules(document, overrides, ":root ", registryFilter(overridden, "fallback"));
+  const globalFallbacks = fallbackRules(
+    document,
+    overrides,
+    ":root ",
+    registryFilter(overridden, "fallback", document),
+  );
 
   if (globalMapping.length > 0) {
     sections.push({ title: "Component mapping", body: globalMapping });
