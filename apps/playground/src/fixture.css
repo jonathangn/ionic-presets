@@ -1,0 +1,16 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color, #000);
+  font-family: var(--ion-font-family, sans-serif);
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}

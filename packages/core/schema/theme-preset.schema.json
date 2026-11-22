@@ -1,0 +1,1394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ionic-presets.local/schema/theme-preset.schema.json",
+  "title": "Ionic theme preset",
+  "description": "A theme preset for the Ionic theme playground. Schema version 1.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "colors": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "secondary": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "tertiary": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "light": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "medium": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "dark": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "object",
+      "properties": {
+        "none": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "sm": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "md": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "lg": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "full": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "space": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "steps": {
+          "type": "object",
+          "properties": {
+            "xs": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "md": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "lg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "xl": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "fontFamily": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseSize": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "sizes": {
+          "type": "object",
+          "properties": {
+            "xs": {
+              "type": "string",
+              "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+            },
+            "sm": {
+              "type": "string",
+              "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+            },
+            "md": {
+              "type": "string",
+              "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+            },
+            "lg": {
+              "type": "string",
+              "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+            },
+            "xl": {
+              "type": "string",
+              "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "weights": {
+          "type": "object",
+          "properties": {
+            "regular": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "medium": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            },
+            "bold": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "elevation": {
+      "type": "object",
+      "properties": {
+        "0": {
+          "type": "string",
+          "minLength": 1
+        },
+        "1": {
+          "type": "string",
+          "minLength": 1
+        },
+        "2": {
+          "type": "string",
+          "minLength": 1
+        },
+        "3": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "size": {
+      "type": "object",
+      "properties": {
+        "toolbar": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "input": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        },
+        "button": {
+          "type": "string",
+          "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "modes": {
+      "type": "object",
+      "properties": {
+        "ios": {
+          "type": "object",
+          "properties": {
+            "colors": {
+              "type": "object",
+              "properties": {
+                "primary": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "secondary": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "tertiary": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "success": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "warning": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "danger": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "light": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "medium": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "dark": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "app": {
+              "type": "object",
+              "properties": {
+                "background": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "radius": {
+              "type": "object",
+              "properties": {
+                "none": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "sm": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "md": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "lg": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "full": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "space": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "steps": {
+                  "type": "object",
+                  "properties": {
+                    "xs": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "sm": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "md": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "lg": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "xl": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "typography": {
+              "type": "object",
+              "properties": {
+                "fontFamily": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baseSize": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "sizes": {
+                  "type": "object",
+                  "properties": {
+                    "xs": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "sm": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "md": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "lg": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "xl": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "weights": {
+                  "type": "object",
+                  "properties": {
+                    "regular": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    },
+                    "medium": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    },
+                    "bold": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "elevation": {
+              "type": "object",
+              "properties": {
+                "0": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "1": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "2": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "3": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "size": {
+              "type": "object",
+              "properties": {
+                "toolbar": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "item": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "input": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "button": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "md": {
+          "type": "object",
+          "properties": {
+            "colors": {
+              "type": "object",
+              "properties": {
+                "primary": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "secondary": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "tertiary": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "success": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "warning": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "danger": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "light": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "medium": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "dark": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "app": {
+              "type": "object",
+              "properties": {
+                "background": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "radius": {
+              "type": "object",
+              "properties": {
+                "none": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "sm": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "md": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "lg": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "full": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "space": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "steps": {
+                  "type": "object",
+                  "properties": {
+                    "xs": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "sm": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "md": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "lg": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "xl": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "typography": {
+              "type": "object",
+              "properties": {
+                "fontFamily": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "baseSize": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "sizes": {
+                  "type": "object",
+                  "properties": {
+                    "xs": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "sm": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "md": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "lg": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    },
+                    "xl": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "weights": {
+                  "type": "object",
+                  "properties": {
+                    "regular": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    },
+                    "medium": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    },
+                    "bold": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "elevation": {
+              "type": "object",
+              "properties": {
+                "0": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "1": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "2": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "3": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "size": {
+              "type": "object",
+              "properties": {
+                "toolbar": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "item": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "input": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                "button": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "dark": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "type": "object",
+          "properties": {
+            "primary": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "secondary": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "tertiary": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "success": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "warning": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "danger": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "light": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "medium": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "dark": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "app": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            },
+            "text": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "components": {
+      "type": "object",
+      "properties": {
+        "button": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minHeight": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "elevation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "item": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minHeight": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "padding": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "padding": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minHeight": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "textarea": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "select": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "searchbar": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "segment-button": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "toggle": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "checkbox": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "radio": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "chip": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "toolbar": {
+          "type": "object",
+          "properties": {
+            "minHeight": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "padding": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "avatar": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "modal": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "elevation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "popover": {
+          "type": "object",
+          "properties": {
+            "radius": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[0-9]+(?:\\.[0-9]+)?(?:px|rem))$"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "elevation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false
+}

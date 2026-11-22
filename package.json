@@ -1,0 +1,19 @@
+{
+  "name": "ionic-presets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test",
+    "dev": "pnpm --filter playground dev",
+    "registry:check": "pnpm --filter @ionic-presets/core registry:check"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.56.1",
+    "typescript": "5.9.3",
+    "@ionic-presets/core": "workspace:*"
+  }
+}

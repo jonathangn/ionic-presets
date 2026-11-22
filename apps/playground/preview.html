@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="ios">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Theme preview</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: var(--ion-font-family, -apple-system, BlinkMacSystemFont, sans-serif);
+        background: var(--ion-background-color, #fff);
+        color: var(--ion-text-color, #000);
+      }
+      .preview {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .surface {
+        background: var(--ion-background-color-step-50, #f4f5f8);
+        border-radius: var(--ip-radius-md, 8px);
+        padding: var(--ip-space-md, 16px);
+      }
+    </style>
+  </head>
+  <body>
+    <style id="theme"></style>
+    <div id="root" class="preview"></div>
+    <script type="module" src="/src/preview.ts"></script>
+  </body>
+</html>
