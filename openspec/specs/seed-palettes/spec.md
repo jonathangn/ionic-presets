@@ -1,10 +1,10 @@
-# Spec Delta
+# seed-palettes Specification
 
 ## Purpose
 
 Generates a complete light and dark color set for an Ionic theme from a single seed color, so a team can start from its brand color and refine individual tokens afterwards.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Palette from a seed
 Given a seed color and a variant, the generator SHALL return a value for each of the nine theme colors, the app background and text, and dark overrides for all nine theme colors and both app colors. Every returned color MUST be a lowercase 6-digit hex color.
@@ -29,7 +29,7 @@ The seed SHALL accept a 3- or 6-digit hex color in any case. An invalid seed MUS
 - **THEN** generation fails with an error naming `blue`
 
 ### Requirement: Variants
-The generator SHALL support the variants `brand`, `tonal-spot` and `vibrant`, with `brand` as the default. With `brand`, the light primary color MUST equal the seed. With `tonal-spot` and `vibrant`, every color SHALL come from the corresponding Material Design 3 scheme.
+The generator SHALL support the variants `brand`, `tonal-spot` and `vibrant`, with `brand` as the default. With `brand`, the light primary color MUST equal the seed. With `tonal-spot` and `vibrant`, every color except `success` and `warning` SHALL come from the corresponding Material Design 3 scheme.
 
 #### Scenario: Brand keeps the seed
 - **WHEN** a palette is generated from `#d81b60` with the `brand` variant

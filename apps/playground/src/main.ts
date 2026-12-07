@@ -6,7 +6,9 @@ import {
   RADIUS_STEPS,
   SIZE_TOKENS,
   SPACE_STEPS,
+  SEED_VARIANTS,
   TOKEN_PATHS,
+  applySeedPalette,
   contrastRatio,
   colorContrast,
   findTokenPath,
@@ -14,11 +16,14 @@ import {
   getTokenValue,
   listModeOverrides,
   parseDocument,
+  seedPalette,
   setModeOverride,
   toPresetFile,
   type ModeGroup,
   type ModeName,
   type PresetFile,
+  type SeedPalette,
+  type SeedVariant,
   type TokenDocument,
   type TokenKind,
   type TokenValue,
@@ -220,7 +225,12 @@ function updateDarkOverride(key: "background" | "text", hex: string): void {
   } else {
     app[key] = normalized;
   }
-  const dark = Object.keys(app).length === 0 ? {} : { ...current.dark, app };
+  const dark = { ...current.dark };
+  if (Object.keys(app).length === 0) {
+    delete dark.app;
+  } else {
+    dark.app = app;
+  }
   store.setDocument({ ...current, dark }, `dark.app.${key}`);
 }
 
@@ -434,9 +444,164 @@ function buildPreview(): HTMLElement {
   return wrapper;
 }
 
+const SEED_VARIANT_LABELS: Record<SeedVariant, string> = {
+  brand: "Brand",
+  "tonal-spot": "Tonal spot",
+  vibrant: "Vibrant",
+};
+
+/** The seed panel's own state: it previews palettes without touching the document. */
+const seedEditor: { seed: string; variant: SeedVariant } = { seed: "", variant: "brand" };
+
+interface SeedEditorElements {
+  field: HTMLElement;
+  hex: HTMLInputElement;
+  picker: HTMLInputElement;
+  swatches: Record<"light" | "dark", HTMLElement>;
+  apply: HTMLButtonElement;
+  note: HTMLElement;
+}
+
+let seedElements: SeedEditorElements | null = null;
+
+function renderSwatches(row: HTMLElement, colors: SeedPalette["colors"], app: SeedPalette["app"], scheme: string): void {
+  const entries: [string, string][] = [
+    ...COLOR_ROLES.map((role): [string, string] => [role, colors[role]]),
+    ["background", app.background],
+    ["text", app.text],
+  ];
+  row.replaceChildren(
+    ...entries.map(([name, hex]) => {
+      const swatch = el("span", "swatch");
+      swatch.style.backgroundColor = hex;
+      swatch.title = `${name} ${hex}`;
+      swatch.setAttribute("role", "img");
+      swatch.setAttribute("aria-label", `${scheme} ${name} ${hex}`);
+      swatch.dataset["testid"] = `seed-swatch-${scheme}-${name}`;
+      swatch.dataset["color"] = hex;
+      return swatch;
+    }),
+  );
+}
+
+/** Regenerates the preview swatches from the panel's seed and variant. */
+function refreshSeedPreview(): SeedPalette | null {
+  if (!seedElements) {
+    return null;
+  }
+  const result = seedPalette(seedEditor.seed, { variant: seedEditor.variant });
+  seedElements.apply.disabled = !result.ok;
+  if (result.ok) {
+    seedElements.hex.removeAttribute("aria-invalid");
+  } else {
+    seedElements.hex.setAttribute("aria-invalid", "true");
+  }
+  seedElements.field.classList.toggle("invalid", !result.ok);
+  showError(seedElements.field, result.ok ? null : result.error);
+  if (!result.ok) {
+    for (const row of Object.values(seedElements.swatches)) {
+      row.replaceChildren();
+    }
+    return null;
+  }
+  const { palette } = result;
+  renderSwatches(seedElements.swatches.light, palette.colors, palette.app, "light");
+  renderSwatches(seedElements.swatches.dark, palette.dark.colors, palette.dark.app, "dark");
+  return palette;
+}
+
+function applySeed(): void {
+  const palette = refreshSeedPreview();
+  if (!palette || !seedElements) {
+    return;
+  }
+  store.setDocument(applySeedPalette(store.getState().document, palette), "apply seed palette");
+  refreshSeedNote(store.getState());
+  notify("Applied the seed palette.");
+}
+
+/** Shows the dark-palette note only while a dark palette exists and none is exported. */
+function refreshSeedNote(state: StoreState): void {
+  if (!seedElements) {
+    return;
+  }
+  const hasDarkPalette = Object.keys(state.document.dark.colors ?? {}).length > 0;
+  seedElements.note.hidden = !hasDarkPalette || state.options.darkMode !== "none";
+}
+
+function buildSeedPanel(): HTMLElement {
+  if (!seedEditor.seed) {
+    seedEditor.seed = store.getState().document.colors.primary;
+  }
+  const panel = el("div", "seed-panel");
+  panel.dataset["testid"] = "seed-panel";
+  panel.appendChild(el("h3", undefined, "Generate from a brand color"));
+
+  const controls = el("div", "grid");
+  const seedField = colorField({ label: "Seed color", value: seedEditor.seed, testId: "seed" });
+  seedField.dataset["testid"] = "seed-field";
+  const picker = seedField.querySelector<HTMLInputElement>("[data-role='color']")!;
+  const hex = seedField.querySelector<HTMLInputElement>("[data-role='hex']")!;
+  picker.addEventListener("input", () => {
+    hex.value = picker.value;
+    seedEditor.seed = picker.value;
+    refreshSeedPreview();
+  });
+  hex.addEventListener("input", () => {
+    seedEditor.seed = hex.value;
+    if (/^#[0-9a-f]{6}$/i.test(hex.value.trim())) {
+      picker.value = hex.value.trim().toLowerCase();
+    }
+    refreshSeedPreview();
+  });
+
+  const variantField = selectField(
+    "Variant",
+    SEED_VARIANTS.map((variant) => ({ value: variant, label: SEED_VARIANT_LABELS[variant] })),
+    seedEditor.variant,
+    (value) => {
+      seedEditor.variant = value as SeedVariant;
+      refreshSeedPreview();
+    },
+  );
+  variantField.querySelector("select")!.dataset["testid"] = "seed-variant";
+  controls.append(seedField, variantField);
+
+  const swatches = { light: el("div", "swatch-row"), dark: el("div", "swatch-row") };
+  const preview = el("div", "seed-swatches");
+  for (const scheme of ["light", "dark"] as const) {
+    swatches[scheme].dataset["testid"] = `seed-swatches-${scheme}`;
+    const row = el("div", "swatch-line");
+    row.append(el("span", "swatch-label", scheme === "light" ? "Light" : "Dark"), swatches[scheme]);
+    preview.appendChild(row);
+  }
+
+  const apply = button("Apply palette", applySeed, { testId: "seed-apply", variant: "primary" });
+  const note = el(
+    "p",
+    "help seed-note",
+    "The dark palette is saved in the theme, but it is only exported once you choose a dark mode strategy in the export options.",
+  );
+  note.dataset["testid"] = "seed-dark-note";
+  note.hidden = true;
+
+  const help = el(
+    "p",
+    "help",
+    "Brand keeps the seed as the primary color. Previewing does not change the theme; Apply replaces the theme, app and dark colors in one undoable step.",
+  );
+  const actions = el("div", "row");
+  actions.appendChild(apply);
+  panel.append(controls, preview, help, actions, note);
+
+  seedElements = { field: seedField, hex, picker, swatches, apply, note };
+  refreshSeedPreview();
+  return panel;
+}
+
 function buildColorEditor(): HTMLElement {
   const state = store.getState();
-  const groups: HTMLElement[] = [];
+  const groups: HTMLElement[] = [buildSeedPanel()];
 
   const colorGrid = el("div", "grid");
   for (const role of COLOR_ROLES) {
@@ -1213,6 +1378,7 @@ function buildLayout(): void {
   app.innerHTML = "";
   elements = {} as Elements;
   errorTargets = [];
+  seedElements = null;
   elements.root = app;
 
   app.appendChild(buildHeader());
@@ -1256,6 +1422,7 @@ function boot(): void {
     refreshModeEditor(state);
     refreshFieldErrors(state);
     syncEditorValues(state);
+    refreshSeedNote(state);
     if (state.storageNotice) {
       const notice = document.querySelector<HTMLElement>("[data-testid='storage-notice']");
       if (!notice) {
@@ -1306,13 +1473,25 @@ function refreshComponentList(state: StoreState): void {
   }
 }
 
+/** Shows a document color in a hex input and its picker, unless the user is typing in it. */
+function syncColorControl(testId: string, hex: string): void {
+  const input = elements.root.querySelector<HTMLInputElement>(`[data-testid='${testId}']`);
+  if (input && input.value !== hex && document.activeElement !== input) {
+    input.value = hex;
+  }
+  const picker = elements.root.querySelector<HTMLInputElement>(`[data-testid='${testId}-picker']`);
+  if (picker && /^#[0-9a-f]{6}$/.test(hex) && picker.value !== hex) {
+    picker.value = hex;
+  }
+}
+
 function syncEditorValues(state: StoreState): void {
   for (const role of COLOR_ROLES) {
-    const hex = state.document.colors[role];
-    const input = elements.root.querySelector<HTMLInputElement>(`[data-testid='color-${role}']`);
-    if (input && input.value !== hex && document.activeElement !== input) {
-      input.value = hex;
-    }
+    syncColorControl(`color-${role}`, state.document.colors[role]);
+  }
+  for (const key of ["background", "text"] as const) {
+    syncColorControl(`app-${key}`, state.document.app[key]);
+    syncColorControl(`dark-${key}`, state.document.dark.app?.[key] ?? "");
   }
   for (const step of RADIUS_STEPS) {
     const input = elements.root.querySelector<HTMLInputElement>(`[data-testid='radius-${step}']`);

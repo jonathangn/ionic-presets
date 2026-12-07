@@ -39,7 +39,7 @@ For a light scheme `L` and a dark scheme `D`, both built with contrast level 0:
 | app background | `L.surface` | `D.surface` |
 | app text | `L.onSurface` | `D.onSurface` |
 
-`brand` uses `SchemeFidelity` for every role except the light primary, which is the seed itself. `tonal-spot` and `vibrant` use their schemes for every role. `Blend.harmonize` rotates hue by at most 15 degrees, which is what the "recognizable status colors" requirement relies on.
+`brand` uses `SchemeFidelity` for every role except the light primary, which is the seed itself. `tonal-spot` and `vibrant` use their schemes for every role. `Blend.harmonize` rotates hue by at most 15 degrees, which is what the "recognizable status colors" requirement relies on. Gamut mapping a high-chroma color can still move the final hue slightly past 15 degrees (Ionic's amber warning lands at 15.5 degrees for a blue seed), so the generator checks the result and, only in that case, reduces the rotation until the hue is within the limit.
 
 ### 3. API shape
 `seedPalette(seed, { variant })` returns `{ ok: true, palette }` or `{ ok: false, error }`, where `palette` is `{ colors, app, dark: { colors, app } }`. `applySeedPalette(document, palette)` returns a new document with those four parts replaced. The seed goes through the same hex normalization as documents (`#38F` → `#3388ff`).
@@ -51,4 +51,10 @@ A panel at the top of the Colors section: seed picker plus hex input, a variant 
 
 - **Bundle size** → the library is ESM and tree-shakes; import only the schemes and helpers used, and check the playground bundle growth during implementation (expect tens of kilobytes).
 - **Upstream changes alter palettes** → exact pin plus golden tests for two seeds per variant; an upgrade is a deliberate change that updates those goldens.
+- **material-color-utilities 0.4.0 has extensionless relative imports** in ten ESM files, which Node's own loader rejects (Vitest, Playwright spec loading, a plain Node CLI) → a pnpm patch (`patches/`, `patchedDependencies`) adds the `.js` extensions; an upgrade drops or regenerates it.
 - **Generated status colors can have low contrast with white text** → the generator already picks black or white contrast per color, and the playground's contrast warnings flag the rest.
+
+## Implementation Notes
+
+- **Bundle size** (`pnpm --filter playground build`, the `main` chunk): 144.44 kB (40.79 kB gzip) before, 232.93 kB (62.29 kB gzip) with the seed panel, so +88.5 kB raw and +21.5 kB gzip. Almost all of it is material-color-utilities: the package exports only its root entry, and the dynamic schemes pull in both color spec tables, so tree-shaking cannot drop much. The preview chunk is unchanged (7.29 kB).
+- **Status hue guard**: with `Blend.harmonize` alone, the warning hue for blue, purple and gray seeds landed 15.1 to 15.5 degrees from Ionic's amber, and a pink seed's success hue 15.1 degrees from Ionic's green. The guard brings both within 15 degrees.

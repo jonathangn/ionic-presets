@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseHex, toHex } from "./color.js";
+import { HEX_PATTERN, normalizeHex } from "./color.js";
 import { formatLength, parseLength } from "./length.js";
 import { supportedProperties } from "./registry.js";
 import {
@@ -21,7 +21,6 @@ export interface ValidationError {
   message: string;
 }
 
-const HEX_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const LENGTH_SYNTAX = /^-?(?:0|[0-9]+(?:\.[0-9]+)?(?:px|rem))$/;
 
 /**
@@ -63,8 +62,7 @@ const FREE_TEXT_KEYS = new Set(["elevation", "fontFamily", "ref"]);
 function normalizeString(value: string): string {
   const trimmed = value.trim();
   if (HEX_PATTERN.test(trimmed)) {
-    const rgb = parseHex(trimmed);
-    return rgb ? toHex(rgb) : value;
+    return normalizeHex(trimmed) ?? value;
   }
   const length = parseLength(trimmed);
   if (length && length.value >= 0) {

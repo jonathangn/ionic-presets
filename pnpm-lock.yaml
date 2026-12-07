@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@material/material-color-utilities@0.4.0': 9b73561bd82e20c23ddc9f53390104794bfda5e9af52bf35f83cbbf1e938948d
+
 importers:
 
   .:
@@ -48,6 +51,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@material/material-color-utilities':
+        specifier: 0.4.0
+        version: 0.4.0(patch_hash=9b73561bd82e20c23ddc9f53390104794bfda5e9af52bf35f83cbbf1e938948d)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -253,6 +259,9 @@ packages:
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==, tarball: https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz}
+
+  '@material/material-color-utilities@0.4.0':
+    resolution: {integrity: sha512-dlq6VExJReb8dhjj3a/yTigr3ncNwoFmL5Iy2ENtbDX03EmNeOEdZ+vsaGrj7RTuO+mB7L58II4LCsl4NpM8uw==, tarball: https://registry.npmjs.org/@material/material-color-utilities/-/material-color-utilities-0.4.0.tgz}
 
   '@playwright/test@1.56.1':
     resolution: {integrity: sha512-vSMYtL/zOcFpvJCW71Q/OEGQb7KYBPAdKh35WNSkaZA75JlAO8ED8UN6GUNTm3drWomcbcqRPFqQbLae8yBTdg==, tarball: https://registry.npmjs.org/@playwright/test/-/test-1.56.1.tgz}
@@ -954,6 +963,8 @@ snapshots:
       tslib: 2.9.1
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
+
+  '@material/material-color-utilities@0.4.0(patch_hash=9b73561bd82e20c23ddc9f53390104794bfda5e9af52bf35f83cbbf1e938948d)': {}
 
   '@playwright/test@1.56.1':
     dependencies:

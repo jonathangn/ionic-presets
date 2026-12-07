@@ -7,6 +7,19 @@ export interface Rgb {
 const HEX6 = /^#?([0-9a-fA-F]{6})$/;
 const HEX3 = /^#?([0-9a-fA-F]{3})$/;
 
+/** A 3- or 6-digit hex color with a leading `#`, in any case. */
+export const HEX_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+/** Normalizes a 3- or 6-digit hex color to lowercase 6-digit form, or returns null. */
+export function normalizeHex(input: string): string | null {
+  const trimmed = input.trim();
+  if (!HEX_PATTERN.test(trimmed)) {
+    return null;
+  }
+  const rgb = parseHex(trimmed);
+  return rgb ? toHex(rgb) : null;
+}
+
 export function parseHex(input: string): Rgb | null {
   const text = input.trim();
   const six = HEX6.exec(text);

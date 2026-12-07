@@ -1,0 +1,212 @@
+{
+  "brand": {
+    "#0054e9": {
+      "colors": {
+        "primary": "#0054e9",
+        "secondary": "#475b9b",
+        "tertiary": "#8b2700",
+        "success": "#00d490",
+        "warning": "#ffc26e",
+        "danger": "#ba1a1a",
+        "light": "#f3f3ff",
+        "medium": "#676a7a",
+        "dark": "#23252e"
+      },
+      "app": {
+        "background": "#faf8ff",
+        "text": "#191b24"
+      },
+      "dark": {
+        "colors": {
+          "primary": "#b5c4ff",
+          "secondary": "#b5c4ff",
+          "tertiary": "#ffb59e",
+          "success": "#2ae19c",
+          "warning": "#f8bc68",
+          "danger": "#ffb4ab",
+          "light": "#23252e",
+          "medium": "#9a9dae",
+          "dark": "#f3f3ff"
+        },
+        "app": {
+          "background": "#11131b",
+          "text": "#e1e1ee"
+        }
+      }
+    },
+    "#d81b60": {
+      "colors": {
+        "primary": "#d81b60",
+        "secondary": "#a33855",
+        "tertiary": "#006630",
+        "success": "#7dcf27",
+        "warning": "#ffc26e",
+        "danger": "#ba1a1a",
+        "light": "#fff0f1",
+        "medium": "#816368",
+        "dark": "#322124"
+      },
+      "app": {
+        "background": "#fff8f7",
+        "text": "#27171a"
+      },
+      "dark": {
+        "colors": {
+          "primary": "#ffb2bf",
+          "secondary": "#ffb2bf",
+          "tertiary": "#73dc8e",
+          "success": "#89dc35",
+          "warning": "#f8bc68",
+          "danger": "#ffb4ab",
+          "light": "#322124",
+          "medium": "#b8959a",
+          "dark": "#fff0f1"
+        },
+        "app": {
+          "background": "#1e0f12",
+          "text": "#f9dbdf"
+        }
+      }
+    }
+  },
+  "tonal-spot": {
+    "#0054e9": {
+      "colors": {
+        "primary": "#4c5c92",
+        "secondary": "#595e72",
+        "tertiary": "#745470",
+        "success": "#00d490",
+        "warning": "#ffc26e",
+        "danger": "#ba1a1a",
+        "light": "#f4f3fa",
+        "medium": "#696a73",
+        "dark": "#25252b"
+      },
+      "app": {
+        "background": "#faf8ff",
+        "text": "#1a1b21"
+      },
+      "dark": {
+        "colors": {
+          "primary": "#b5c4ff",
+          "secondary": "#c1c5dd",
+          "tertiary": "#e3badb",
+          "success": "#2ae19c",
+          "warning": "#f8bc68",
+          "danger": "#ffb4ab",
+          "light": "#25252b",
+          "medium": "#9d9da7",
+          "dark": "#f4f3fa"
+        },
+        "app": {
+          "background": "#121318",
+          "text": "#e3e1e9"
+        }
+      }
+    },
+    "#d81b60": {
+      "colors": {
+        "primary": "#8e4958",
+        "secondary": "#75565b",
+        "tertiary": "#7a5832",
+        "success": "#7dcf27",
+        "warning": "#ffc26e",
+        "danger": "#ba1a1a",
+        "light": "#fff0f1",
+        "medium": "#776769",
+        "dark": "#2d2325"
+      },
+      "app": {
+        "background": "#fff8f7",
+        "text": "#22191b"
+      },
+      "dark": {
+        "colors": {
+          "primary": "#ffb2bf",
+          "secondary": "#e4bdc2",
+          "tertiary": "#ebbe90",
+          "success": "#89dc35",
+          "warning": "#f8bc68",
+          "danger": "#ffb4ab",
+          "light": "#2d2325",
+          "medium": "#ac999b",
+          "dark": "#fff0f1"
+        },
+        "app": {
+          "background": "#191113",
+          "text": "#f0dee0"
+        }
+      }
+    }
+  },
+  "vibrant": {
+    "#0054e9": {
+      "colors": {
+        "primary": "#0051e1",
+        "secondary": "#5d5b7d",
+        "tertiary": "#675687",
+        "success": "#00d490",
+        "warning": "#ffc26e",
+        "danger": "#ba1a1a",
+        "light": "#f3f3ff",
+        "medium": "#676a78",
+        "dark": "#23252f"
+      },
+      "app": {
+        "background": "#faf8ff",
+        "text": "#191b25"
+      },
+      "dark": {
+        "colors": {
+          "primary": "#b5c4ff",
+          "secondary": "#c6c2ea",
+          "tertiary": "#d2bdf5",
+          "success": "#2ae19c",
+          "warning": "#f8bc68",
+          "danger": "#ffb4ab",
+          "light": "#23252f",
+          "medium": "#9b9dad",
+          "dark": "#f3f3ff"
+        },
+        "app": {
+          "background": "#11131c",
+          "text": "#e1e1ef"
+        }
+      }
+    },
+    "#d81b60": {
+      "colors": {
+        "primary": "#bc004f",
+        "secondary": "#82524c",
+        "tertiary": "#8a4f35",
+        "success": "#7dcf27",
+        "warning": "#ffc26e",
+        "danger": "#ba1a1a",
+        "light": "#fff0f1",
+        "medium": "#7d6468",
+        "dark": "#312224"
+      },
+      "app": {
+        "background": "#fff8f7",
+        "text": "#26181a"
+      },
+      "dark": {
+        "colors": {
+          "primary": "#ffb2bf",
+          "secondary": "#f5b7b0",
+          "tertiary": "#ffb596",
+          "success": "#89dc35",
+          "warning": "#f8bc68",
+          "danger": "#ffb4ab",
+          "light": "#312224",
+          "medium": "#b3979b",
+          "dark": "#fff0f1"
+        },
+        "app": {
+          "background": "#1d1012",
+          "text": "#f7dcdf"
+        }
+      }
+    }
+  }
+}

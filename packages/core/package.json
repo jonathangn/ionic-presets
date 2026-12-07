@@ -20,9 +20,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "registry:check": "tsx scripts/check-registry.ts",
-    "schema:generate": "tsx scripts/generate-json-schema.ts"
+    "schema:generate": "tsx scripts/generate-json-schema.ts",
+    "palettes:golden": "tsx scripts/generate-seed-palettes.ts"
   },
   "dependencies": {
+    "@material/material-color-utilities": "0.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

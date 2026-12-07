@@ -132,6 +132,60 @@ Supported components and properties come from the component registry in `src/reg
 entry names a component, a property, the token it defaults to, and whether it is applied as a
 custom property, a selector rule or a `::part()` rule.
 
+## Seed palettes
+
+`seedPalette(seed, { variant })` generates the nine theme colors, the app colors and a matching
+dark palette from one brand color. `applySeedPalette(document, palette)` returns a new document
+whose `colors`, `app`, `dark.colors` and `dark.app` come from the palette; every other group,
+including `modes` and `components`, is kept.
+
+```ts
+import { DEFAULT_DOCUMENT, applySeedPalette, seedPalette } from "@ionic-presets/core";
+
+const result = seedPalette("#d81b60", { variant: "brand" });
+if (result.ok) {
+  const document = applySeedPalette(DEFAULT_DOCUMENT, result.palette);
+}
+```
+
+`seedPalette` returns `{ ok: true, palette }` or `{ ok: false, error }`. The seed is a 3- or
+6-digit hex color in any case (`#38F` is read as `#3388ff`); anything else fails with an error
+naming the value. Every returned color is a lowercase 6-digit hex color, and the same seed and
+variant always give the same palette.
+
+| Variant | Scheme | Light primary |
+| --- | --- | --- |
+| `brand` (default) | Material Design 3 fidelity | the seed itself |
+| `tonal-spot` | Material Design 3 tonal spot | from the scheme |
+| `vibrant` | Material Design 3 vibrant | from the scheme |
+
+Role mapping, for a light scheme `L` and a dark scheme `D` at standard contrast:
+
+| Ionic role | Light | Dark |
+| --- | --- | --- |
+| `primary` | seed (`brand`), else `L.primary` | `D.primary` |
+| `secondary` | `L.secondary` | `D.secondary` |
+| `tertiary` | `L.tertiary` | `D.tertiary` |
+| `danger` | `L.error` | `D.error` |
+| `success`, `warning` | Ionic's default, harmonized toward the seed | the harmonized hue at tone 80 |
+| `light` | neutral tone 96 | neutral tone 15 |
+| `medium` | neutral-variant tone 45 | neutral-variant tone 65 |
+| `dark` | neutral tone 15 | neutral tone 96 |
+| `app.background` | `L.surface` | `D.surface` |
+| `app.text` | `L.onSurface` | `D.onSurface` |
+
+Success and warning stay recognizably green and amber: their hue moves toward the seed by at most
+15 degrees (`MAX_STATUS_HUE_SHIFT`). The dark palette follows Ionic's convention of swapping the
+`light` and `dark` neutrals.
+
+The schemes come from `@material/material-color-utilities`, pinned to exactly `0.4.0` so palettes
+do not change between installs. `test/fixtures/seed-palettes.json` holds golden palettes for two
+seeds per variant; an upgrade is a deliberate change that reruns `pnpm palettes:golden` and
+reviews the diff. Version 0.4.0 ships ten ESM imports without a `.js` extension, which Node's
+own loader rejects, so `patches/@material__material-color-utilities@0.4.0.patch` (listed under
+`patchedDependencies` in `pnpm-workspace.yaml`) adds the extensions. Drop the patch when upgrading
+to a version that fixes them.
+
 ## Versioning
 
 Every document carries an integer `version`. A document newer than the supported version is
@@ -224,6 +278,7 @@ mapping, component overrides and fallbacks. Empty sections are omitted.
 pnpm build            # tsc -p tsconfig.build.json
 pnpm test             # vitest run
 pnpm schema:generate  # regenerate schema/theme-preset.schema.json
+pnpm palettes:golden  # regenerate test/fixtures/seed-palettes.json after a deliberate change
 pnpm registry:check   # compare the registry with @ionic/core docs for Ionic 8 and 9
 ```
 
