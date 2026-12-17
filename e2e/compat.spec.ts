@@ -106,7 +106,12 @@ test("preview and export agree for every dark strategy", async ({ page }) => {
 test("sends no network requests while editing and exporting", async ({ page, context }) => {
   await openApp(page);
   const requests: string[] = [];
-  const observer = (request: { url(): string }) => requests.push(request.url());
+  const bodies: string[] = [];
+  const observer = (request: { url(): string; postData(): string | null }) => {
+    requests.push(request.url());
+    const body = request.postData();
+    if (body) bodies.push(body);
+  };
   page.on("request", observer);
 
   const hex = page.locator("[data-testid='color-primary']");
@@ -121,9 +126,36 @@ test("sends no network requests while editing and exporting", async ({ page, con
   await page.locator("[data-testid='copy-css']").click().catch(() => undefined);
   await page.waitForTimeout(300);
 
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator("[data-testid='share-link']").click();
+  const shareField = page.locator("[data-testid='share-link-field']");
+  await expect(shareField).not.toHaveValue("");
+  const shareLink = await shareField.inputValue();
+  expect(shareLink).toContain("#theme=");
+  const recipient = await page.context().newPage();
+  const recipientRequests: string[] = [];
+  const recipientBodies: string[] = [];
+  recipient.on("request", (request: { url(): string; postData(): string | null }) => {
+    recipientRequests.push(request.url());
+    const body = request.postData();
+    if (body) recipientBodies.push(body);
+  });
+  await recipient.goto(shareLink);
+  await expect(recipient.locator("[data-testid='preview']")).toBeVisible();
+  await recipient.waitForTimeout(400);
+  await recipient.close();
+
   page.off("request", observer);
   const external = requests.filter((url) => !url.startsWith("blob:") && !url.startsWith("data:"));
   expect(external).toEqual([]);
+  // Opening the link may load the page, but the encoded theme must never leave the fragment.
+  const fragment = new URL(shareLink).hash.slice("#theme=".length);
+  const payload = fragment.slice(fragment.indexOf(".") + 1);
+  expect(payload.length).toBeGreaterThan(0);
+  const leaked = [...requests, ...recipientRequests, ...bodies, ...recipientBodies].filter((value) =>
+    value.includes(payload),
+  );
+  expect(leaked).toEqual([]);
   void context;
 });
 

@@ -12,6 +12,7 @@ import {
 export interface HistoryEntry {
   document: TokenDocument;
   label: string;
+  options?: ResolvedOptions;
 }
 
 export interface UiState {
@@ -196,8 +197,16 @@ export class Store {
     if (!previous) {
       return;
     }
-    this.future.push({ document: this.state.document, label: "redo" });
-    this.state = { ...this.state, document: previous.document };
+    this.future.push({
+      document: this.state.document,
+      label: "redo",
+      ...(previous.options ? { options: this.state.options } : {}),
+    });
+    this.state = {
+      ...this.state,
+      document: previous.document,
+      ...(previous.options ? { options: previous.options } : {}),
+    };
     this.recompute();
     this.emit();
   }
@@ -207,8 +216,16 @@ export class Store {
     if (!next) {
       return;
     }
-    this.past.push({ document: this.state.document, label: "undo" });
-    this.state = { ...this.state, document: next.document };
+    this.past.push({
+      document: this.state.document,
+      label: "undo",
+      ...(next.options ? { options: this.state.options } : {}),
+    });
+    this.state = {
+      ...this.state,
+      document: next.document,
+      ...(next.options ? { options: next.options } : {}),
+    };
     this.recompute();
     this.emit();
   }
@@ -223,6 +240,26 @@ export class Store {
 
   importDocument(document: TokenDocument, name: string): void {
     this.setDocument(document, `import ${name}`);
+  }
+
+  /** Replaces the document and export options together as one undoable step. */
+  importShared(document: TokenDocument, options: ExportOptions): void {
+    this.past.push({
+      document: this.state.document,
+      label: "open share link",
+      options: this.state.options,
+    });
+    if (this.past.length > HISTORY_LIMIT) {
+      this.past.shift();
+    }
+    this.future = [];
+    this.lastHistoryAt = Date.now();
+    this.state = {
+      ...this.state,
+      document,
+      options: resolveOptions(options),
+    };
+    this.requestRender();
   }
 
   historyDepth(): number {

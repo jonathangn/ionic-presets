@@ -1,6 +1,7 @@
 import {
   BUILT_IN_PRESETS,
   COLOR_ROLES,
+  DEFAULT_DOCUMENT,
   ELEVATION_LEVELS,
   MODE_GROUPS,
   RADIUS_STEPS,
@@ -15,6 +16,7 @@ import {
   getModeOverride,
   getTokenValue,
   listModeOverrides,
+  minimalDocument,
   parseDocument,
   seedPalette,
   setModeOverride,
@@ -30,6 +32,11 @@ import {
   type ValidationError,
 } from "@ionic-presets/core";
 import { Store, type StoreState } from "./store.js";
+import {
+  decodeShareFragment,
+  encodeShareFragment,
+  themeFragmentFrom,
+} from "./share.js";
 import {
   button,
   colorField,
@@ -63,6 +70,9 @@ interface Elements {
   dropZone: HTMLElement;
   importErrors: HTMLElement;
   invalidBanner: HTMLElement;
+  shareButton: HTMLButtonElement;
+  shareField: HTMLInputElement;
+  shareWarning: HTMLElement;
 }
 
 let elements: Elements;
@@ -299,6 +309,67 @@ function downloadCss(): void {
   download("theme.css", store.getState().css, "text/css");
 }
 
+/** Share links longer than this may be truncated by some chat apps. */
+const SHARE_WARN_LENGTH = 8000;
+
+/** State snapshot the shown share link was generated from, to detect staleness. */
+let shareSource: { document: TokenDocument; options: StoreState["options"] } | null = null;
+
+function clearShareField(): void {
+  if (elements.shareField) {
+    elements.shareField.value = "";
+  }
+  if (elements.shareWarning) {
+    elements.shareWarning.hidden = true;
+  }
+  shareSource = null;
+}
+
+function refreshShareField(state: StoreState): void {
+  if (!shareSource || !elements.shareField || elements.shareField.value === "") {
+    return;
+  }
+  if (state.document !== shareSource.document || state.options !== shareSource.options) {
+    clearShareField();
+  }
+}
+
+async function shareUrl(state: StoreState): Promise<string> {
+  const fragment = await encodeShareFragment(state.document, state.options);
+  const url = new URL(window.location.href);
+  url.hash = `theme=${fragment}`;
+  return url.href;
+}
+
+async function copyShareLink(): Promise<void> {
+  const state = store.getState();
+  if (state.errors.length > 0) {
+    notify("Fix the validation errors before sharing.");
+    return;
+  }
+  let url: string;
+  try {
+    url = await shareUrl(state);
+  } catch {
+    notify("Could not create a share link.");
+    return;
+  }
+  const current = store.getState();
+  if (current.document !== state.document || current.options !== state.options) {
+    notify("The theme changed while creating the link; try again.");
+    return;
+  }
+  elements.shareField.value = url;
+  elements.shareWarning.hidden = url.length <= SHARE_WARN_LENGTH;
+  shareSource = { document: state.document, options: state.options };
+  try {
+    await navigator.clipboard.writeText(url);
+    notify("Share link copied to the clipboard.");
+  } catch {
+    notify("Could not copy the link; select it from the field instead.");
+  }
+}
+
 function downloadPreset(): void {
   const input = elements.root.querySelector<HTMLInputElement>("[data-testid='preset-name']");
   const name = input?.value.trim() || "Untitled preset";
@@ -310,13 +381,29 @@ function downloadPreset(): void {
   );
 }
 
-function showImportErrors(errors: ValidationError[]): void {
+function showImportErrors(errors: ValidationError[], title = "The imported preset was not applied:"): void {
   elements.importErrors.replaceChildren();
   elements.importErrors.hidden = errors.length === 0;
   if (errors.length === 0) {
     return;
   }
-  elements.importErrors.appendChild(el("p", "error-title", "The imported preset was not applied:"));
+  elements.importErrors.appendChild(el("p", "error-title", title));
+  const list = el("ul");
+  for (const error of errors) {
+    const item = el("li", undefined, `${error.path}: ${error.message}`);
+    item.dataset["testid"] = "import-error-item";
+    list.appendChild(item);
+  }
+  elements.importErrors.appendChild(list);
+}
+
+function showShareError(message: string, errors: ValidationError[] = []): void {
+  elements.importErrors.replaceChildren();
+  elements.importErrors.hidden = false;
+  elements.importErrors.appendChild(el("p", "error-title", message));
+  if (errors.length === 0) {
+    return;
+  }
   const list = el("ul");
   for (const error of errors) {
     const item = el("li", undefined, `${error.path}: ${error.message}`);
@@ -1242,6 +1329,31 @@ function buildPresetPane(): HTMLElement {
   elements.importErrors.hidden = true;
   container.appendChild(elements.importErrors);
 
+  const shareRow = el("div", "row");
+  elements.shareButton = button("Copy share link", () => void copyShareLink(), {
+    testId: "share-link",
+  });
+  shareRow.appendChild(elements.shareButton);
+  container.appendChild(shareRow);
+
+  elements.shareField = document.createElement("input");
+  elements.shareField.type = "text";
+  elements.shareField.readOnly = true;
+  elements.shareField.className = "share-field";
+  elements.shareField.placeholder = "The share link appears here.";
+  elements.shareField.dataset["testid"] = "share-link-field";
+  elements.shareField.setAttribute("aria-label", "Share link");
+  container.appendChild(elements.shareField);
+
+  elements.shareWarning = el(
+    "p",
+    "help share-warning",
+    "This link is very long; some apps may truncate it. Exporting a preset file is more reliable for large themes.",
+  );
+  elements.shareWarning.dataset["testid"] = "share-link-warning";
+  elements.shareWarning.hidden = true;
+  container.appendChild(elements.shareWarning);
+
   return section("Presets", [container], "presets");
 }
 
@@ -1379,6 +1491,7 @@ function buildLayout(): void {
   elements = {} as Elements;
   errorTargets = [];
   seedElements = null;
+  shareSource = null;
   elements.root = app;
 
   app.appendChild(buildHeader());
@@ -1403,6 +1516,52 @@ function buildLayout(): void {
 
 let ready = false;
 
+function sameDocument(left: TokenDocument, right: TokenDocument): boolean {
+  return JSON.stringify(minimalDocument(left)) === JSON.stringify(minimalDocument(right));
+}
+
+/** Removes the #theme= fragment while keeping the path and query string. */
+function clearShareFragment(): void {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  history.replaceState(history.state, "", url.href);
+}
+
+/**
+ * Loads a `#theme=` fragment at start-up, as one undo step. Asks before replacing local work
+ * that differs from both the defaults and the shared theme. Always clears the fragment.
+ */
+async function loadSharedTheme(): Promise<void> {
+  const fragment = themeFragmentFrom(window.location);
+  if (fragment === null) {
+    return;
+  }
+  const decoded = await decodeShareFragment(fragment);
+  if (!decoded.ok) {
+    clearShareFragment();
+    showShareError(decoded.error, decoded.errors);
+    notify("The share link could not be opened.");
+    return;
+  }
+
+  const local = store.getState().document;
+  const hasLocalWork = !sameDocument(local, DEFAULT_DOCUMENT);
+  const differsFromShared = !sameDocument(local, decoded.document);
+  if (hasLocalWork && differsFromShared) {
+    const replace = window.confirm(
+      "Opening this share link will replace your current theme. Continue?",
+    );
+    if (!replace) {
+      clearShareFragment();
+      return;
+    }
+  }
+
+  store.importShared(decoded.document, decoded.options);
+  clearShareFragment();
+  notify("Opened the shared theme.");
+}
+
 function boot(): void {
   buildLayout();
   elements.preview.addEventListener("load", () => {
@@ -1423,6 +1582,10 @@ function boot(): void {
     refreshFieldErrors(state);
     syncEditorValues(state);
     refreshSeedNote(state);
+    refreshShareField(state);
+    if (elements.shareButton) {
+      elements.shareButton.disabled = state.errors.length > 0;
+    }
     if (state.storageNotice) {
       const notice = document.querySelector<HTMLElement>("[data-testid='storage-notice']");
       if (!notice) {
@@ -1446,6 +1609,8 @@ function boot(): void {
       store.redo();
     }
   });
+
+  void loadSharedTheme();
 }
 
 function refreshComponentList(state: StoreState): void {
@@ -1498,6 +1663,24 @@ function syncEditorValues(state: StoreState): void {
     if (input && input.value !== state.document.radius[step] && document.activeElement !== input) {
       input.value = state.document.radius[step];
     }
+  }
+  syncOptionControls(state);
+}
+
+/** Reflects export options (e.g. loaded from a share link) in their controls. */
+function syncOptionControls(state: StoreState): void {
+  const { options } = state;
+  const strategy = elements.root.querySelector<HTMLSelectElement>(".export-options select");
+  if (strategy && strategy.value !== options.darkMode) {
+    strategy.value = options.darkMode;
+  }
+  const darkClass = elements.root.querySelector<HTMLInputElement>("[data-testid='dark-class']");
+  if (darkClass && darkClass.value !== options.darkClass && document.activeElement !== darkClass) {
+    darkClass.value = options.darkClass;
+  }
+  const aliases = elements.root.querySelector<HTMLInputElement>("[data-testid='legacy-aliases']");
+  if (aliases && aliases.checked !== options.legacyStepAliases) {
+    aliases.checked = options.legacyStepAliases;
   }
 }
 

@@ -9,3 +9,4 @@ export * from "./generator.js";
 export * from "./presets.js";
 export * from "./overrides.js";
 export * from "./palettes.js";
+export * from "./minimal.js";

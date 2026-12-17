@@ -105,6 +105,27 @@ describe("store history", () => {
     store.undo();
     expect(store.getState().document.colors.primary).toBe(DEFAULT_DOCUMENT.colors.primary);
   });
+
+  it("restores export options when undoing and redoing a shared link", () => {
+    const store = immediateStore();
+    store.setOptions({ darkMode: "system" });
+    store.importShared(setPrimary(DEFAULT_DOCUMENT, "#123456"), {
+      darkMode: "class",
+      darkClass: "night",
+    });
+    expect(store.getState().options.darkMode).toBe("class");
+    expect(store.getState().options.darkClass).toBe(".night");
+
+    store.undo();
+    expect(store.getState().document.colors.primary).toBe(DEFAULT_DOCUMENT.colors.primary);
+    expect(store.getState().options.darkMode).toBe("system");
+    expect(store.getState().options.darkClass).toBe(".ion-palette-dark");
+
+    store.redo();
+    expect(store.getState().document.colors.primary).toBe("#123456");
+    expect(store.getState().options.darkMode).toBe("class");
+    expect(store.getState().options.darkClass).toBe(".night");
+  });
 });
 
 describe("store persistence", () => {

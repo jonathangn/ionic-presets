@@ -489,6 +489,16 @@ button:focus-visible {
   padding-left: 18px;
 }
 
+.share-field {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.share-warning {
+  color: #6b5200;
+}
+
 .toast {
   position: fixed;
   bottom: 20px;

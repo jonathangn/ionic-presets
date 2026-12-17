@@ -1,12 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const isCI = Boolean(process.env["CI"]);
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
-  forbidOnly: !!process.env["CI"],
-  retries: process.env["CI"] ? 1 : 0,
-  workers: process.env["CI"] ? 1 : undefined,
-  reporter: process.env["CI"] ? "line" : [["list"]],
+  forbidOnly: isCI,
+  retries: isCI ? 1 : 0,
+  workers: isCI ? 1 : undefined,
+  reporter: isCI ? [["line"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL: process.env["BASE_URL"] ?? "http://127.0.0.1:4173",
     trace: "on-first-retry",
@@ -14,7 +16,12 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1600, height: 1200 } },
+      use: {
+        ...devices["Desktop Chrome"],
+        // CI installs Playwright's bundled Chromium; locally we use the installed Chrome.
+        ...(isCI ? {} : { channel: "chrome" }),
+        viewport: { width: 1600, height: 1200 },
+      },
     },
   ],
   webServer: process.env["BASE_URL"]

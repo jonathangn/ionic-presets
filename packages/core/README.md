@@ -186,6 +186,21 @@ own loader rejects, so `patches/@material__material-color-utilities@0.4.0.patch`
 `patchedDependencies` in `pnpm-workspace.yaml`) adds the extensions. Drop the patch when upgrading
 to a version that fixes them.
 
+## Minimal documents
+
+`minimalDocument(document)` returns the smallest document that reproduces `document` once merged
+with the defaults. It keeps the version and only the leaves that differ from `DEFAULT_DOCUMENT`;
+groups that are empty by default (`modes`, `dark`, `components`) are kept whole when present.
+Because `parseDocument` merges with the same defaults, the round trip is exact, which makes the
+result compact enough to put in a URL fragment.
+
+```ts
+import { DEFAULT_DOCUMENT, minimalDocument, parseDocument } from "@ionic-presets/core";
+
+const small = minimalDocument(DEFAULT_DOCUMENT); // { version: 1 }
+const parsed = parseDocument(small); // { ok: true, document: DEFAULT_DOCUMENT, migrated: false }
+```
+
 ## Versioning
 
 Every document carries an integer `version`. A document newer than the supported version is
