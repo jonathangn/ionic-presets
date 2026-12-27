@@ -21,7 +21,7 @@ you commit to it.
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22 or newer
 - pnpm (this repo is a pnpm workspace)
 
 ## Commands
