@@ -17,7 +17,7 @@
   "devDependencies": {
     "typescript": "5.9.3",
     "vite": "7.3.8",
-    "vitest": "3.2.7",
+    "vitest": "4.1.12",
     "jsdom": "31.0.0",
     "ionic8": "npm:@ionic/core@8.8.19"
   }
